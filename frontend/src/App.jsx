@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import UserDashboard from './pages/UserDashboard';
 
 function App() {
   return (
@@ -29,7 +30,7 @@ function App() {
 
           <Route path="/dashboard" element={
             <ProtectedRoute allowedRoles={['Normal']}>
-              <div className="p-8 text-white bg-slate-900 min-h-screen"><h1>User Rating Center Live</h1></div>
+              <UserDashboard />
             </ProtectedRoute>
           } />
 
