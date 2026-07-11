@@ -3,18 +3,20 @@ const cors = require('cors');
 require('dotenv').config();
 const { sequelize } = require('./models');
 
-// 1. Clean, single declaration of Route Bundles
+// 1. Single, clean declarations for Route Bundles
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const platformRoutes = require('./routes/platformRoutes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-// 2. Mount API Endpoint Trees cleanly
+// 2. Mount API Endpoint Trees safely
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/platform', platformRoutes);
 
 app.get('/health', (req, res) => {
     res.status(200).json({ status: 'UP', message: 'Server is running smoothly' });
