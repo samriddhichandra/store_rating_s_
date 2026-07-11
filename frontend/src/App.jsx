@@ -5,6 +5,15 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import UserDashboard from './pages/UserDashboard';
+// 1. Add Component Import to top of file
+import OwnerDashboard from './pages/OwnerDashboard';
+
+// 2. Locate and swap the route mapping block precisely
+<Route path="/owner" element={
+  <ProtectedRoute allowedRoles={['Owner']}>
+    <OwnerDashboard />
+  </ProtectedRoute>
+} />
 
 function App() {
   return (
