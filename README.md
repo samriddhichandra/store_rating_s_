@@ -207,9 +207,6 @@ Inside `platformController.js`, rating submissions use the atomic `findOrCreate(
 
 ## Screenshots
 
-<img src="assests/Screenshot 2026-07-12 132321.png" alt="Screenshot 1" width="400"/>
-<img src="assests/Screenshot 2026-07-12 141958.png" alt="Screenshot 2" width="400"/>
-<img src="assests/Screenshot 2026-07-12 142527.png" alt="Screenshot 3" width="400"/>
 <img src="assests/Screenshot 2026-07-12 144254.png" alt="Screenshot 4" width="400"/>
 <img src="assests/Screenshot 2026-07-12 144311.png" alt="Screenshot 5" width="400"/>
 <img src="assests/Screenshot 2026-07-12 144328.png" alt="Screenshot 6" width="400"/>
