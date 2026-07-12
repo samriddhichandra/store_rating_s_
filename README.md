@@ -7,6 +7,7 @@ Store Rating & Feedback Management Platform
 A modern, high-density production Full-Stack web application featuring a unified single-login layout backed by deep Role-Based Access Control (RBAC). The application architecture separates system boundaries into a thread-safe Node.js/Express API layer utilizing a relational PostgreSQL architecture, paired with a highly reactive client single-page interface powered by Vite, ReactJS, and Tailwind CSS.
 
 ---
+Demo Video : https://video.fluid.ai/share/21f0f31b-aa51-4974-82a7-4b1b91f7b415
 
 ## Core Architecture Blueprint
 
