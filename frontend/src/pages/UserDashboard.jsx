@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import axios from 'axios';
-import { Star, LogOut, Search, Store, MapPin } from 'lucide-react';
+import { Star, LogOut, Search, Store, MapPin, KeyRound } from 'lucide-react';
+import DashboardSkeleton from '../components/DashboardSkeleton';
 
 const UserDashboard = () => {
   const { user, logout } = useContext(AuthContext);
@@ -11,6 +12,8 @@ const UserDashboard = () => {
   const [userRating, setUserRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [loading, setLoading] = useState(true);
+  const [passwordForm, setPasswordForm] = useState({ oldPassword: '', newPassword: '' });
 
   const apiConfig = { headers: { Authorization: `Bearer ${user?.token}` } };
 
@@ -20,16 +23,18 @@ const UserDashboard = () => {
 
   const fetchStores = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/stores', apiConfig);
+      const res = await axios.get('http://localhost:5000/api/platform/stores', apiConfig);
       setStores(res.data);
     } catch (err) {
       console.error('Error fetching stores:', err);
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleRating = async (storeId, rating) => {
     try {
-      await axios.post(`http://localhost:5000/api/ratings/${storeId}`, { rating }, apiConfig);
+      await axios.post('http://localhost:5000/api/platform/ratings', { storeId, ratingValue: rating }, apiConfig);
       setMessage({ type: 'success', text: 'Rating submitted successfully!' });
       setUserRating(0);
       setSelectedStore(null);
@@ -41,10 +46,23 @@ const UserDashboard = () => {
     }
   };
 
+  const changePassword = async (event) => {
+    event.preventDefault();
+    try {
+      await axios.put('http://localhost:5000/api/auth/change-password', passwordForm, apiConfig);
+      setPasswordForm({ oldPassword: '', newPassword: '' });
+      setMessage({ type: 'success', text: 'Password updated successfully.' });
+    } catch (err) {
+      setMessage({ type: 'error', text: err.response?.data?.message || 'Unable to update password.' });
+    }
+  };
+
   const filteredStores = stores.filter(store =>
     store.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     store.address.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  if (loading) return <DashboardSkeleton />;
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 p-6 font-sans">
@@ -80,6 +98,13 @@ const UserDashboard = () => {
         </div>
       </div>
 
+      <form onSubmit={changePassword} className="mb-8 bg-slate-800 border border-slate-700 rounded-xl p-4 flex flex-col lg:flex-row gap-3 items-end">
+        <div className="flex items-center gap-2 text-slate-300 font-semibold shrink-0"><KeyRound size={18} /> Update password</div>
+        <input required type="password" value={passwordForm.oldPassword} onChange={(e) => setPasswordForm({ ...passwordForm, oldPassword: e.target.value })} placeholder="Current password" className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        <input required type="password" value={passwordForm.newPassword} onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} placeholder="New: 8–16, upper + symbol" className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white" />
+        <button className="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg font-semibold shrink-0">Update</button>
+      </form>
+
       {/* Stores Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredStores.map((store) => (
@@ -103,15 +128,16 @@ const UserDashboard = () => {
             <div className="flex items-center gap-2 mb-4 pb-4 border-b border-slate-700">
               <div className="flex items-center gap-1">
                 <Star size={18} className="text-amber-400 fill-amber-400" />
-                <span className="text-xl font-bold text-white">{store.averageRating?.toFixed(1) || '0.0'}</span>
+                <span className="text-xl font-bold text-white">{Number(store.overallRating || 0).toFixed(1)}</span>
               </div>
               <span className="text-slate-400 text-sm">/ 5.0</span>
             </div>
+            <p className="mb-3 text-sm text-slate-400">Your rating: <span className="text-amber-400 font-bold">{store.userSubmittedRating ?? 'Not submitted'}</span></p>
 
             {/* Rating Section */}
             {selectedStore === store.id ? (
               <div className="space-y-3">
-                <p className="text-sm text-slate-300">Rate this store:</p>
+                <p className="text-sm text-slate-300">{store.userSubmittedRating ? 'Modify your rating:' : 'Rate this store:'}</p>
                 <div className="flex items-center gap-2">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -153,10 +179,13 @@ const UserDashboard = () => {
               </div>
             ) : (
               <button
-                onClick={() => setSelectedStore(store.id)}
+                onClick={() => {
+                  setSelectedStore(store.id);
+                  setUserRating(store.userSubmittedRating || 0);
+                }}
                 className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg transition-colors text-sm"
               >
-                Rate This Store
+                {store.userSubmittedRating ? 'Modify My Rating' : 'Rate This Store'}
               </button>
             )}
           </div>

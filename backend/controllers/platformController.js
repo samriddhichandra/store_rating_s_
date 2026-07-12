@@ -1,5 +1,7 @@
 const { User, Store, Rating, sequelize } = require('../models');
 const { Op } = require('sequelize');
+const storeSortFields = new Set(['name', 'email', 'address', 'createdAt', 'overallRating']);
+const normalizedOrder = (value) => String(value).toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
 
 // ==========================================
 // NORMAL USER FUNCTIONALITIES
@@ -11,6 +13,7 @@ const getStoresForUser = async (req, res) => {
   try {
     const userId = req.user.id;
     const { search, sortBy = 'name', order = 'ASC' } = req.query;
+    const safeSortBy = storeSortFields.has(sortBy) ? sortBy : 'name';
 
     // Filter by name or address if search parameter is present
     let whereClause = {};
@@ -22,9 +25,9 @@ const getStoresForUser = async (req, res) => {
     }
 
     // Determine how sorting is handled
-    let orderClause = [[sortBy, order.toUpperCase()]];
-    if (sortBy === 'overallRating') {
-      orderClause = [[sequelize.fn('ROUND', sequelize.fn('AVG', sequelize.col('ratings.rating_value')), 1), order.toUpperCase()]];
+    let orderClause = [[safeSortBy, normalizedOrder(order)]];
+    if (safeSortBy === 'overallRating') {
+      orderClause = [[sequelize.fn('AVG', sequelize.col('ratings.rating_value')), normalizedOrder(order)]];
     }
 
     const stores = await Store.findAll({
@@ -71,7 +74,7 @@ const submitOrModifyRating = async (req, res) => {
     const { storeId, ratingValue } = req.body;
 
     // Strict validation check matching criteria
-    if (!ratingValue || ratingValue < 1 || ratingValue > 5) {
+    if (!Number.isInteger(ratingValue) || ratingValue < 1 || ratingValue > 5) {
       return res.status(400).json({ message: "Rating value must be an integer between 1 and 5." });
     }
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import axios from 'axios';
 import { Users, Store, Star, LogOut, Search, ArrowUpDown, UserPlus } from 'lucide-react';
+import DashboardSkeleton from '../components/DashboardSkeleton';
 
 const AdminDashboard = () => {
   const { user, logout } = useContext(AuthContext);
@@ -15,15 +16,16 @@ const AdminDashboard = () => {
 
   // Form State for creating new users or stores
   const [newUser, setNewUser] = useState({ name: '', email: '', password: '', address: '', role: 'Normal' });
+  const [newStore, setNewStore] = useState({ name: '', email: '', address: '', ownerId: '' });
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const apiConfig = { headers: { Authorization: `Bearer ${user?.token}` } };
 
   useEffect(() => {
-    fetchStats();
-    fetchUsers();
-    fetchStores();
+    Promise.all([fetchStats(), fetchUsers(), fetchStores()]).finally(() => setLoading(false));
   }, [sortField, sortOrder]);
 
   const fetchStats = async () => {
@@ -83,6 +85,34 @@ const AdminDashboard = () => {
     }
   };
 
+  const handleCreateStore = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setFormSuccess('');
+    if (newStore.name.length < 20 || newStore.name.length > 60 || !newStore.ownerId || !newStore.email || !newStore.address) {
+      setFormError('Store name must be 20–60 characters and all store fields are required.');
+      return;
+    }
+    try {
+      await axios.post('http://localhost:5000/api/admin/stores', newStore, apiConfig);
+      setFormSuccess('Store registered successfully.');
+      setNewStore({ name: '', email: '', address: '', ownerId: '' });
+      fetchStats();
+      fetchStores();
+    } catch (err) {
+      setFormError(err.response?.data?.message || 'Unable to register store.');
+    }
+  };
+
+  const showUserDetails = async (id) => {
+    try {
+      const response = await axios.get(`http://localhost:5000/api/admin/users/${id}`, apiConfig);
+      setSelectedUser(response.data);
+    } catch (err) {
+      setFormError(err.response?.data?.message || 'Unable to load user details.');
+    }
+  };
+
   // Local matching filters
   const filteredUsers = usersList.filter(u => 
     u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -93,8 +123,11 @@ const AdminDashboard = () => {
 
   const filteredStores = storesList.filter(s => 
     s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    s.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
     s.address.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  if (loading) return <DashboardSkeleton />;
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 p-6 font-sans">
@@ -158,6 +191,17 @@ const AdminDashboard = () => {
             </div>
             <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold p-2.5 rounded-lg transition-colors">Deploy Account</button>
           </form>
+          <form onSubmit={handleCreateStore} className="mt-8 pt-6 border-t border-slate-700 space-y-3 text-sm">
+            <h2 className="text-lg font-bold text-white">Register Store</h2>
+            <input required value={newStore.name} onChange={e => setNewStore({ ...newStore, name: e.target.value })} placeholder="Store name (20–60 characters)" className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white" />
+            <input required type="email" value={newStore.email} onChange={e => setNewStore({ ...newStore, email: e.target.value })} placeholder="Store email" className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white" />
+            <textarea required rows="2" value={newStore.address} onChange={e => setNewStore({ ...newStore, address: e.target.value })} placeholder="Store address" className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white resize-none" />
+            <select required value={newStore.ownerId} onChange={e => setNewStore({ ...newStore, ownerId: e.target.value })} className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-white">
+              <option value="">Select store owner</option>
+              {usersList.filter((candidate) => candidate.role === 'Owner').map((owner) => <option key={owner.id} value={owner.id}>{owner.name}</option>)}
+            </select>
+            <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-2.5 rounded-lg">Register Store</button>
+          </form>
         </div>
 
         {/* Right Hand Tables System Listings Grid Panel Container */}
@@ -186,17 +230,14 @@ const AdminDashboard = () => {
                <table className="w-full text-sm">
                  <thead>
                    <tr className="border-b border-slate-700">
-                     <th className="text-left py-3 px-4 text-slate-400 font-semibold">User Details</th>
-                     <th className="text-left py-3 px-4 text-slate-400 font-semibold">Contact</th>
-                     <th className="text-left py-3 px-4 text-slate-400 font-semibold">Address</th>
-                     <th className="text-left py-3 px-4 text-slate-400 font-semibold">Role</th>
+                     {['name', 'email', 'address', 'role'].map((field) => <th key={field} className="text-left py-3 px-4 text-slate-400 font-semibold"><button onClick={() => handleSort(field)} className="inline-flex items-center gap-1 capitalize">{field === 'name' ? 'User Details' : field}<ArrowUpDown size={13} /></button></th>)}
                    </tr>
                  </thead>
                  <tbody>
                    {filteredUsers.map((user, idx) => (
                      <tr key={idx} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors">
                        <td className="py-3 px-4">
-                         <p className="font-medium text-white">{user.name}</p>
+                         <button onClick={() => showUserDetails(user.id)} className="font-medium text-white hover:text-indigo-300 hover:underline text-left">{user.name}</button>
                        </td>
                        <td className="py-3 px-4 text-slate-300">{user.email}</td>
                        <td className="py-3 px-4 text-slate-300 max-w-xs truncate">{user.address}</td>
@@ -217,10 +258,7 @@ const AdminDashboard = () => {
                <table className="w-full text-sm">
                  <thead>
                    <tr className="border-b border-slate-700">
-                     <th className="text-left py-3 px-4 text-slate-400 font-semibold">Store Name</th>
-                     <th className="text-left py-3 px-4 text-slate-400 font-semibold">Address</th>
-                     <th className="text-left py-3 px-4 text-slate-400 font-semibold">Owner</th>
-                     <th className="text-left py-3 px-4 text-slate-400 font-semibold">Rating</th>
+                     {['name', 'address', 'email', 'rating'].map((field) => <th key={field} className="text-left py-3 px-4 text-slate-400 font-semibold"><button onClick={() => handleSort(field)} className="inline-flex items-center gap-1">{field === 'email' ? 'Email' : field[0].toUpperCase() + field.slice(1)}<ArrowUpDown size={13} /></button></th>)}
                    </tr>
                  </thead>
                  <tbody>
@@ -230,11 +268,11 @@ const AdminDashboard = () => {
                          <p className="font-medium text-white">{store.name}</p>
                        </td>
                        <td className="py-3 px-4 text-slate-300 max-w-xs truncate">{store.address}</td>
-                       <td className="py-3 px-4 text-slate-300">{store.owner?.name || 'N/A'}</td>
+                       <td className="py-3 px-4 text-slate-300">{store.email}</td>
                        <td className="py-3 px-4">
                          <div className="flex items-center gap-1">
                            <Star size={14} className="text-amber-400 fill-amber-400" />
-                           <span className="text-white font-medium">{store.averageRating?.toFixed(1) || '0.0'}</span>
+                           <span className="text-white font-medium">{Number(store.overallRating || 0).toFixed(1)}</span>
                          </div>
                        </td>
                      </tr>
@@ -245,6 +283,12 @@ const AdminDashboard = () => {
            )}
          </div>
        </div>
+      {selectedUser && <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-10" onClick={() => setSelectedUser(null)}>
+        <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="flex justify-between gap-4"><h2 className="text-xl font-bold text-white">User details</h2><button onClick={() => setSelectedUser(null)} className="text-slate-400">Close</button></div>
+          <dl className="mt-5 space-y-3 text-sm"><div><dt className="text-slate-400">Name</dt><dd>{selectedUser.user.name}</dd></div><div><dt className="text-slate-400">Email</dt><dd>{selectedUser.user.email}</dd></div><div><dt className="text-slate-400">Address</dt><dd>{selectedUser.user.address}</dd></div><div><dt className="text-slate-400">Role</dt><dd>{selectedUser.user.role}</dd></div>{selectedUser.user.role === 'Owner' && <div><dt className="text-slate-400">Store rating</dt><dd>{selectedUser.overallStoreRating == null ? 'No ratings yet' : Number(selectedUser.overallStoreRating).toFixed(1)}</dd></div>}</dl>
+        </div>
+      </div>}
      </div>
    );
  };

@@ -3,26 +3,28 @@ const cors = require('cors');
 require('dotenv').config();
 const { sequelize } = require('./models');
 
-// 1. Single, clean declarations for Route Bundles
+// 1. Route Bundle Import declarations
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const platformRoutes = require('./routes/platformRoutes');
 
 const app = express();
 
+// 2. Core Middleware injection
 app.use(cors());
 app.use(express.json());
 
-// 2. Mount API Endpoint Trees safely
+// 3. Mount API Endpoint Routing Trees
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/platform', platformRoutes);
 
+// 4. Base Health check verification line
 app.get('/health', (req, res) => {
     res.status(200).json({ status: 'UP', message: 'Server is running smoothly' });
 });
 
-// 3. Sync Database Tables safely
+// 5. Safe automated relational table schema synchronization
 sequelize.sync({ alter: true })
   .then(() => console.log('Database tables safely synced!'))
   .catch((err) => console.error('Database sync failed:', err));

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import axios from 'axios';
 import { Store, Star, LogOut, KeyRound, CheckCircle, Users, Calendar } from 'lucide-react';
+import DashboardSkeleton from '../components/DashboardSkeleton';
 
 const OwnerDashboard = () => {
   const { user, logout } = useContext(AuthContext);
@@ -40,7 +41,7 @@ const OwnerDashboard = () => {
       setPwdError("New password must be between 8 and 16 characters long.");
       return;
     }
-    if (!/[A-Z]/.test(passwordForm.newPassword) || !/[!@#$%^&*()]/.test(passwordForm.newPassword)) {
+    if (!/[A-Z]/.test(passwordForm.newPassword) || !/[!@#$%^&*(),.?":{}|<>]/.test(passwordForm.newPassword)) {
       setPwdError("Password requires 1 uppercase letter and 1 special symbol modifier.");
       return;
     }
@@ -55,11 +56,7 @@ const OwnerDashboard = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center">
-        <div className="text-center font-semibold text-slate-400">Compiling store analytics data matrix...</div>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (

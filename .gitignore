@@ -4,11 +4,42 @@ node_modules/
 
 # Environment variables
 .env
+.env.*
 .env.local
 .env.*.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.example
+
+# Sensitive configuration files
+config/*.json
+config/*.js
+!config/*.example.js
+secrets/
+secret/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_dsa
+*.secret
+
+# Database files
+*.sqlite
+*.sqlite3
+*.db
+dump.sql
+*.dump
+
+# API keys and tokens
+.token
+.tokens
+api_keys.txt
+*_key.txt
+*_secret.txt
 
 # Logs
 logs
@@ -116,6 +147,19 @@ Desktop.ini
 # Uploads
 uploads/
 temp/
+
+# Frontend tooling and test artifacts
+.vite/
+*.tsbuildinfo
+playwright-report/
+test-results/
+storybook-static/
+
+# Local database and runtime configuration
+*.sqlite
+*.sqlite3
+*.db
+.env.*
 
 # Temporary files
 *.tmp

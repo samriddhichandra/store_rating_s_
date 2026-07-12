@@ -1,5 +1,8 @@
+# StoreScore — Store Rating Platform
 
-# Store Rating & Feedback Management Platform
+A full-stack role-based store rating platform built with React, Express, PostgreSQL, and Sequelize.
+
+Store Rating & Feedback Management Platform
 
 A modern, high-density production Full-Stack web application featuring a unified single-login layout backed by deep Role-Based Access Control (RBAC). The application architecture separates system boundaries into a thread-safe Node.js/Express API layer utilizing a relational PostgreSQL architecture, paired with a highly reactive client single-page interface powered by Vite, ReactJS, and Tailwind CSS.
 
@@ -95,14 +98,17 @@ To preserve absolute relational integrity, prevent double-voting edge cases, and
 ### Part 1: Backend System Deployment
 
 1. Navigate to the backend directory workspace line:
+
    ```bash
    cd backend
    ```
 2. Install all strict runtime dependencies:
+
    ```bash
    npm install
    ```
 3. Initialize your environment variables. Create a `.env` configuration file in the root of the `backend/` directory:
+
    ```env
    PORT=5000
    DATABASE_URL=postgres://your_postgres_username:your_password@localhost:5432/store_rating_db
@@ -110,6 +116,7 @@ To preserve absolute relational integrity, prevent double-voting edge cases, and
    NODE_ENV=development
    ```
 4. Fire up the development environment listener server:
+
    ```bash
    npm run dev
    ```
@@ -119,14 +126,17 @@ To preserve absolute relational integrity, prevent double-voting edge cases, and
 ### Part 2: Frontend Client Deployment
 
 1. Open a fresh terminal tab, navigate back out to the root, and step into the frontend folder:
+
    ```bash
    cd ../frontend
    ```
 2. Pull and verify the packages index layers:
+
    ```bash
    npm install
    ```
 3. Boot up the Vite hot-reloading asset compiler workspace:
+
    ```bash
    npm run dev
    ```
@@ -186,3 +196,78 @@ Inside `platformController.js`, rating submissions use the atomic `findOrCreate(
 - [X] Form parameters validating maximum and minimum values on both front/back stacks.
 - [X] Interactive vector star rating system for Normal users.
 - [X] Client-side sorting and search filters implemented across all dashboard displays.
+
+## Features
+
+- Public landing page with light/dark theme preference.
+- Normal users can register, browse stores, search, submit or modify 1–5 ratings, and change their password.
+- Store owners can view rating activity and their average store rating.
+- Administrators can view totals, create users and stores, filter/sort listings, and view user details.
+- Responsive dashboards with loading skeletons and accessible reduced-motion support.
+
+## Screenshots
+
+<img src="assests/Screenshot 2026-07-12 132321.png" alt="Screenshot 1" width="400"/>
+<img src="assests/Screenshot 2026-07-12 141958.png" alt="Screenshot 2" width="400"/>
+<img src="assests/Screenshot 2026-07-12 142527.png" alt="Screenshot 3" width="400"/>
+<img src="assests/Screenshot 2026-07-12 144254.png" alt="Screenshot 4" width="400"/>
+<img src="assests/Screenshot 2026-07-12 144311.png" alt="Screenshot 5" width="400"/>
+<img src="assests/Screenshot 2026-07-12 144328.png" alt="Screenshot 6" width="400"/>
+<img src="assests/Screenshot 2026-07-12 144408.png" alt="Screenshot 7" width="400"/>
+
+## Tech stack
+
+- Frontend: React, Vite, Tailwind CSS, Axios, Lucide icons
+- Backend: Express, Sequelize, JWT, bcrypt
+- Database: PostgreSQL
+
+## Run locally
+
+1. Configure `backend/.env`:
+
+   ```env
+   PORT=5000
+   DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE
+   JWT_SECRET=replace-with-a-long-random-secret
+   ```
+2. Start the backend:
+
+   ```powershell
+   cd backend
+   npm install
+   npm run dev
+   ```
+3. Seed demo data (optional):
+
+   ```powershell
+   npm run seed
+   ```
+4. Start the frontend in a second terminal:
+
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+Open the Vite URL shown in the terminal, normally `http://localhost:5173`.
+
+## Demo credentials
+
+All seeded accounts use `DemoPass@1`.
+
+| Role          | Email                       |
+| ------------- | --------------------------- |
+| Administrator | `admin@demo.local`        |
+| Store owner   | `owner.amelia@demo.local` |
+| Normal user   | `user01@demo.local`       |
+
+The seed is idempotent: running it again reuses the same records and refreshes demo ratings.
+
+## Validation rules
+
+- Name: 20–60 characters
+- Address: up to 400 characters
+- Password: 8–16 characters, at least one uppercase letter and special character
+- Ratings: whole numbers from 1 to 5
+-
