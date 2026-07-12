@@ -268,4 +268,5 @@ The seed is idempotent: running it again reuses the same records and refreshes d
 - Address: up to 400 characters
 - Password: 8–16 characters, at least one uppercase letter and special character
 - Ratings: whole numbers from 1 to 5
--
+
+Thank You made with ❤️ and cups filled with coffee 
